@@ -33,27 +33,34 @@ npm run dev      # http://localhost:3000
 # 或生产模式：npm run build && npm start
 ```
 
-本地默认**不启用**密码（`BASIC_AUTH_*` 为空时放行），方便开发。
+## 部署到 GitHub Pages（公开、免费）
 
-## 部署到 Vercel（仅合作者可访问）
+**访问地址：`https://ymjmz.github.io/rheuma-doctor-demo/`**
 
-1. 推到 GitHub（已完成）。
-2. 在 [vercel.com](https://vercel.com) → New Project → 导入本仓库 → 默认设置即可（自动识别 Next.js）。
-3. **配置访问密码**（关键）：项目 Settings → Environment Variables 添加：
-   - `BASIC_AUTH_USER` = 你想要的用户名（如 `doctor`）
-   - `BASIC_AUTH_PASS` = 一个足够强的密码
-   两者都填后，`middleware.ts` 会对整站启用 **HTTP Basic Auth**（浏览器弹密码框），
-   把用户名 / 密码发给合作者即可；只有输入正确才能访问。
-4. Redeploy 使环境变量生效。
+当前用 **`gh-pages` 分支** 发布（静态导出 `out/` 推到该分支，Pages 从分支根目录服务）。重新部署：
 
-> 说明：Vercel 免费版没有内置站点密码，这里用 **Edge Middleware 实现 Basic Auth**（免费、真弹框）。
-> 若两个环境变量任一为空，则不拦截——**上线务必两个都填**。
+```bash
+DEPLOY_TARGET=pages npm run build    # 生成 out/（含 basePath 与 .nojekyll）
+npm run deploy                       # 把 out/ 推到 gh-pages 分支
+```
+
+技术要点（已处理）：
+- `next.config.mjs` 在 `DEPLOY_TARGET=pages` 时启用 `basePath = /rheuma-doctor-demo`（项目站子路径）。
+- `public/.nojekyll` 阻止 Jekyll 忽略 `_next/` 目录（否则页面白屏）。
+- 本地 `npm run dev` 不带子路径，仍是 `localhost:3000`。
+
+> 可选：改成「push 到 main 自动部署」——`docs/github-pages-deploy.yml.txt` 是现成的 Actions 工作流，
+> 因当前 `gh` 令牌缺 `workflow` 权限无法直接提交；`gh auth refresh -h github.com -s workflow` 后把它移到
+> `.github/workflows/deploy.yml`、并在 Settings → Pages 把 Source 改为「GitHub Actions」即可。
+
+> 提示：`*.github.io` 在国内一般可访问，但偶有偏慢。若给国内观众演示卡顿，可改投国内静态托管。
 
 ## 目录
 
 ```
-app/            # Next.js 页面外壳
-components/      # 医生控制台 UI（Console / Dashboard / TrendChart / DdxPanel / ReportView …）
-lib/            # types.ts 数据契约 + data.ts mock 病例
-middleware.ts   # Basic Auth（仅合作者可访问）
+app/                     # Next.js 页面外壳
+components/               # 医生控制台 UI（Console / Dashboard / TrendChart / DdxPanel / ReportView …）
+lib/                     # types.ts 数据契约 + data.ts mock 病例
+public/.nojekyll         # GitHub Pages 需要
+.github/workflows/       # Pages 自动部署
 ```
